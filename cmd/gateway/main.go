@@ -54,7 +54,7 @@ func main() {
 		Format:  cfg.LogFormat,
 	})
 	slog.SetDefault(logger)
-	logger.Info("starting service", "env", cfg.Env, "log_level", cfg.LogLevel.String())
+	logger.Info("starting", "env", cfg.Env, "log_level", cfg.LogLevel.String())
 
 	// Traces go to the collector in OTEL_EXPORTER_OTLP_ENDPOINT, if there is one.
 	stopTracing, err := telemetry.Setup(context.Background(),

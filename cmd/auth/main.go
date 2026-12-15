@@ -55,7 +55,7 @@ func main() {
 	})
 	// Code that logs through the slog package functions gets our logger too.
 	slog.SetDefault(logger)
-	logger.Info("starting service", "env", cfg.Env, "log_level", cfg.LogLevel.String())
+	logger.Info("starting", "env", cfg.Env, "log_level", cfg.LogLevel.String())
 
 	// Apply the migrations, then exit: the one-shot step before a new version
 	// starts, in Compose, and in Kubernetes.
