@@ -134,6 +134,36 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
 
+  update:
+    needs: [changes, images]
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      needs.images.result == 'success' &&
+      needs.changes.outputs.services != '[]'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Update image tags
+        env:
+          SERVICES: ${{ needs.changes.outputs.services }}
+        run: |
+          SERVICE_LIST=$(jq -r 'join(", ")' <<< "$SERVICES")
+
+          echo "$SERVICES" | jq -r '.[]' | while read -r service; do
+            yq -i ".image.tags.${service} = strenv(GITHUB_SHA)" \
+              deploy/helm/payments/values.yaml
+          done
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy/helm/payments/values.yaml
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(deploy): update image tags for ${SERVICE_LIST}"
+            git push origin HEAD:main
+          fi
+
   # The whole system from its images, like the final demo, and episode 15's
   # load test against it: a change that makes transfers slow fails here.
   loadtest:
