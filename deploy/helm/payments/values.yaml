@@ -2,8 +2,16 @@
 # values-kind.yaml, with only what's different there.
 image:
   repository: payments
-  tag: ""  # the version to run: required, and never latest
   pullPolicy: IfNotPresent
+  # Each service needs its own required tag, never latest, so one service can
+  # be released without rolling the others.
+  tags:
+    gateway: ""
+    wallet: ""
+    auth: ""
+    transfer: ""
+    notification: ""
+    webhook: ""
 
 # Every service's environment. A service's own env wins.
 env:
