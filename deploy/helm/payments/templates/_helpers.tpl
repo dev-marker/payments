@@ -8,8 +8,13 @@ app.kubernetes.io/instance: {{ .root.Release.Name }}
 {{- define "payments.labels" -}}
 {{ include "payments.selector" . }}
 app.kubernetes.io/part-of: payments
-app.kubernetes.io/version: {{ .root.Values.image.tag | quote }}
+app.kubernetes.io/version: {{ include "payments.imageTag" . | quote }}
 app.kubernetes.io/managed-by: {{ .root.Release.Service }}
+{{- end }}
+
+{{/* A service's required image tag: image.tags.<name>. */}}
+{{- define "payments.imageTag" -}}
+{{- required (printf "set image.tags.%s" .name) (index .root.Values.image.tags .name) -}}
 {{- end }}
 
 {{/* A service's environment: everyone's, then its own, which wins. */}}

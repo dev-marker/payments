@@ -1,6 +1,6 @@
 {{- range $name, $svc := .Values.services }}
 {{- $ctx := dict "root" $ "name" $name "svc" $svc }}
-{{- $tag := required "set image.tag" $.Values.image.tag }}
+{{- $tag := include "payments.imageTag" $ctx }}
 {{- $image := printf "%s/%s:%s" $.Values.image.repository $name $tag }}
 ---
 apiVersion: apps/v1

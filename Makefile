@@ -194,7 +194,9 @@ images:
 # Our chart, at TAG: installed the first time, upgraded every time after.
 deploy:
 	@helm upgrade --install payments deploy/helm/payments \
-		-f deploy/helm/payments/values-kind.yaml --set image.tag=$(TAG) --wait --timeout 5m
+		-f deploy/helm/payments/values-kind.yaml \
+		$(foreach s,$(SERVICES),--set-string image.tags.$(s)=$(TAG)) \
+		--wait --timeout 5m
 
 # Chaos experiments: the whole system, set up for a load test, with Toxiproxy
 # in two places: between the gateway and the transfer service, and between
