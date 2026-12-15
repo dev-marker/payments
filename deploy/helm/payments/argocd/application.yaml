@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: payments
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/leebrouse/payments.git
+    targetRevision: main
+    path: deploy/helm/payments
+    helm:
+      releaseName: payments
+      valueFiles:
+        - values.yaml
+      valuesObject:
+        env:
+          APP_ENV: development
+        image:
+          repository: ghcr.io/leebrouse/payments
+          tags:
+            gateway: d14974e69ac2a8531c829b8d275e58a49373cf9c
+            wallet: d14974e69ac2a8531c829b8d275e58a49373cf9c
+            auth: d14974e69ac2a8531c829b8d275e58a49373cf9c
+            transfer: d14974e69ac2a8531c829b8d275e58a49373cf9c
+            notification: d14974e69ac2a8531c829b8d275e58a49373cf9c
+            webhook: d14974e69ac2a8531c829b8d275e58a49373cf9c
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: payments
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - PruneLast=true
